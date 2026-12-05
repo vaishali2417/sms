@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Navigate, NavLink, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, HashRouter, Navigate, NavLink, Route, Routes } from 'react-router-dom';
 import {
   Alert, Avatar, Box, Button, Chip, createTheme, CssBaseline, Drawer, IconButton, MenuItem, Stack, TextField,
   ThemeProvider, Typography,
 } from '@mui/material';
-import { readToken, useResource, writeToken } from './api.js';
+import { browserDemo, readToken, useResource, writeToken } from './api.js';
 import { Auth } from './Auth.jsx';
 import { Icon } from './icons.jsx';
 import { Resource, atDesk, managing, title } from './ui.jsx';
@@ -37,6 +37,7 @@ const theme = createTheme({
     MuiTableCell: { styleOverrides: { head: { color: '#665a60', fontWeight: 700, background: '#f8f2ef' }, root: { paddingBlock: 12 } } },
   },
 });
+const AppRouter = browserDemo ? HashRouter : BrowserRouter;
 
 function menu(user) {
   const manager = managing(user);
@@ -74,7 +75,7 @@ function Workspace({ user, onSignOut }) {
         <Icon name={icon} fontSize="small" /> {label}
       </NavLink>)}
     </nav>
-    <Box className="sidebar-footer"><Chip size="small" variant="outlined" label={`Local demo · ${title(user.role)}`} /></Box>
+    <Box className="sidebar-footer"><Chip size="small" variant="outlined" label={`${browserDemo ? 'Browser demo' : 'Local demo'} · ${title(user.role)}`} /></Box>
   </Box>;
 
   return <Box className="app-shell">
@@ -134,9 +135,9 @@ function App() {
     return () => window.removeEventListener('bloom-session-expired', expire);
   }, []);
   return <ThemeProvider theme={theme}><CssBaseline />
-    <BrowserRouter>
+    <AppRouter>
       {token ? <SignedIn onSignOut={() => { setMessage(''); setSession(null); }} /> : <Auth onLogin={setSession} sessionMessage={message} />}
-    </BrowserRouter>
+    </AppRouter>
   </ThemeProvider>;
 }
 

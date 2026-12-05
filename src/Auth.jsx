@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Alert, Box, Button, Chip, Paper, Stack, Typography } from '@mui/material';
-import { api, useResource } from './api.js';
+import { api, browserDemo, useResource } from './api.js';
 import { Icon } from './icons.jsx';
 import { field, Form, Resource } from './ui.jsx';
 
@@ -26,8 +26,8 @@ export function Auth({ onLogin, sessionMessage }) {
   async function authStep(path, body, next) {
     const result = await api(`/auth/${path}`, { method: 'POST', body });
     setAddress(body.email);
-    setMessage(result.message);
-    setMode(next);
+    setMessage(result.demoCode ? `${result.message} Code: ${result.demoCode}` : result.message);
+    if (result.demoCode !== null) setMode(next);
   }
   return <Box className="auth-shell">
     <Box className="auth-hero">
@@ -37,7 +37,8 @@ export function Auth({ onLogin, sessionMessage }) {
         <Typography className="auth-display">Make room<br />for good hair.</Typography>
         <Typography sx={{ maxWidth: 380, opacity: 0.9 }}>Bookings, the front desk, stock, and customer care in one calm, connected workspace.</Typography>
       </Box>
-      <Chip label="Independent local demo • No live integrations" sx={{ alignSelf: 'flex-start', color: 'inherit', borderColor: 'currentColor' }} variant="outlined" />
+      <Chip label={browserDemo ? 'Interactive demo · Fictional data only' : 'Independent local demo · No live integrations'}
+        sx={{ alignSelf: 'flex-start', color: 'inherit', borderColor: 'currentColor' }} variant="outlined" />
     </Box>
     <Box className="auth-pane">
       <Paper variant="outlined" sx={{ maxWidth: 475, width: '100%', p: { xs: 2.5, sm: 4 } }}>
@@ -47,6 +48,8 @@ export function Auth({ onLogin, sessionMessage }) {
             login: 'Welcome back', register: 'Create an account', verify: 'Verify your email',
             forgot: 'Reset your password', reset: 'Set a new password',
           }[mode]}</Typography>
+          {browserDemo && mode === 'login' && <Typography color="text.secondary">Choose a demo role to start. Changes stay in this browser.</Typography>}
+          {browserDemo && mode === 'login' && locations.loading && <Typography role="status" color="text.secondary">Preparing sample data…</Typography>}
           {message && <Alert severity="info">{message}</Alert>}
           {error && <Alert severity="error">{error}</Alert>}
           {mode === 'login' && <>

@@ -1,23 +1,22 @@
-import { createHmac, randomInt, timingSafeEqual } from 'node:crypto';
 import { Router } from 'express';
-import { rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
-import { email, hashPassword, HttpError, id, issueToken, name, password, verifyPassword } from './security.js';
+import { codeDigest, equalDigests, hashPassword, issueToken, randomCode, verifyPassword } from './credentials.js';
+import { email, HttpError, id, name, password } from './security.js';
 
 const codeInput = z.string().regex(/^\d{6}$/, 'Enter the six-digit code.');
 
-export function authRoutes(db, secret, deliverCode) {
+export function authRoutes(db, { secret, deliverCode, showDemoCodes }) {
   const router = Router();
-  router.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 60, message: { error: 'Too many attempts. Try again later.' } }));
-  const digest = (address, purpose, code) => createHmac('sha256', secret).update(`${address}:${purpose}:${code}`).digest('hex');
+  const digest = (address, purpose, code) => codeDigest(secret, `${address}:${purpose}:${code}`);
 
   async function issue(address, purpose, payload) {
-    const code = String(randomInt(0, 1000000)).padStart(6, '0');
+    const code = randomCode();
     await db.query(`INSERT INTO auth_codes (email,purpose,digest,expires_at,payload)
       VALUES ($1,$2,$3,now()+interval '10 minutes',$4)
       ON CONFLICT (email,purpose) DO UPDATE SET digest=excluded.digest,expires_at=excluded.expires_at,
-      attempts=0,payload=excluded.payload`, [address, purpose, digest(address, purpose, code), payload]);
-    deliverCode({ address, purpose, code });
+      attempts=0,payload=excluded.payload`, [address, purpose, await digest(address, purpose, code), payload]);
+    deliverCode?.({ address, purpose, code });
+    return code;
   }
 
   async function consume(address, purpose, code, complete) {
@@ -25,7 +24,7 @@ export function authRoutes(db, secret, deliverCode) {
       const { rows: [entry] } = await tx.query(`SELECT * FROM auth_codes
         WHERE email=$1 AND purpose=$2 AND expires_at>now() AND attempts<5 FOR UPDATE`, [address, purpose]);
       if (!entry) return false;
-      if (!timingSafeEqual(Buffer.from(entry.digest), Buffer.from(digest(address, purpose, code)))) {
+      if (!equalDigests(entry.digest, await digest(address, purpose, code))) {
         await tx.query('UPDATE auth_codes SET attempts=attempts+1 WHERE email=$1 AND purpose=$2', [address, purpose]);
         return false;
       }
@@ -51,10 +50,14 @@ export function authRoutes(db, secret, deliverCode) {
     if (!(await db.query('SELECT id FROM branches WHERE id=$1', [input.branchId])).rows.length) {
       throw new HttpError(404, 'Branch not found.');
     }
-    if (!(await db.query('SELECT id FROM users WHERE email=$1', [input.email])).rows.length) {
-      await issue(input.email, 'register', { name: input.name, branchId: input.branchId, password: await hashPassword(input.password) });
-    }
-    res.status(202).json({ message: 'If the address can be registered, its code appears in the local server terminal.' });
+    const exists = (await db.query('SELECT id FROM users WHERE email=$1', [input.email])).rows.length;
+    const code = exists ? null : await issue(input.email, 'register', {
+      name: input.name, branchId: input.branchId, password: await hashPassword(input.password),
+    });
+    res.status(202).json(showDemoCodes ? {
+      message: code ? 'Use this simulated verification code. No email was sent.' : 'This browser already has an account for that email.',
+      demoCode: code,
+    } : { message: 'If the address can be registered, its code appears in the local server terminal.' });
   });
   router.post('/verify', async (req, res) => {
     const input = z.object({ email, code: codeInput }).parse(req.body);
@@ -68,8 +71,12 @@ export function authRoutes(db, secret, deliverCode) {
   });
   router.post('/forgot-password', async (req, res) => {
     const input = z.object({ email }).parse(req.body);
-    if ((await db.query('SELECT id FROM users WHERE email=$1', [input.email])).rows.length) await issue(input.email, 'reset', null);
-    res.status(202).json({ message: 'If the account exists, its reset code appears in the local server terminal.' });
+    const exists = (await db.query('SELECT id FROM users WHERE email=$1', [input.email])).rows.length;
+    const code = exists ? await issue(input.email, 'reset', null) : null;
+    res.status(202).json(showDemoCodes ? {
+      message: code ? 'Use this simulated reset code. No email was sent.' : 'No account with that email exists in this browser.',
+      demoCode: code,
+    } : { message: 'If the account exists, its reset code appears in the local server terminal.' });
   });
   router.post('/reset-password', async (req, res) => {
     const input = z.object({ email, code: codeInput, password }).parse(req.body);

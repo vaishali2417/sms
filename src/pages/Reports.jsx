@@ -1,6 +1,6 @@
 import { Box, Button, LinearProgress, Stack, Typography } from '@mui/material';
 import { Link } from 'react-router-dom';
-import { branchPath, useResource } from '../api.js';
+import { branchPath, browserDemo, useResource } from '../api.js';
 import { atDesk, Card, dateTime, GridTable, managing, money, Page, Resource, Status, title } from '../ui.jsx';
 
 function Stats({ entries }) {
@@ -40,8 +40,8 @@ export function Dashboard({ user, branch, location }) {
           ['Stylist', (row) => row.employee], ['Status', (row) => <Status value={row.status} />],
         ]} empty="There are no upcoming appointments." />}</Resource>
     </Card>}
-    <Card heading="This is a local demo">
-      <Typography color="text.secondary">You’re signed in as {title(user.role)}. Transactions and deliveries are simulated; seeded data is fictional.</Typography>
+    <Card heading={browserDemo ? 'This is a browser demo' : 'This is a local demo'}>
+      <Typography color="text.secondary">You’re signed in as {title(user.role)}. Transactions and deliveries are simulated. Use only fictional data.</Typography>
     </Card>
   </Page>;
 }

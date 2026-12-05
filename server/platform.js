@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { allow, category, email, hashPassword, HttpError, id, name, password } from './security.js';
+import { hashPassword } from './credentials.js';
+import { allow, category, email, HttpError, id, name, password } from './security.js';
 import { canManage, found, many, one, send, staffRoles } from './helpers.js';
 
 const subscription = z.object({

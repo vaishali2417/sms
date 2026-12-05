@@ -1,9 +1,5 @@
-import { randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
-import { promisify } from 'node:util';
-import jwt from 'jsonwebtoken';
 import { z } from 'zod';
-
-const derive = promisify(scrypt);
+import { verifyToken } from './credentials.js';
 
 export class HttpError extends Error {
   constructor(status, message) {
@@ -18,31 +14,12 @@ export const email = z.email().max(254).transform((value) => value.toLowerCase()
 export const password = z.string().min(10).max(128);
 export const category = z.enum(['Men', 'Women', 'Unisex']);
 
-export async function hashPassword(value) {
-  const salt = randomBytes(16).toString('hex');
-  return `${salt}:${(await derive(value, salt, 64)).toString('hex')}`;
-}
-
-export async function verifyPassword(value, hash) {
-  const [salt, digest] = hash.split(':');
-  return timingSafeEqual(await derive(value, salt, 64), Buffer.from(digest, 'hex'));
-}
-
-export function issueToken(user, secret) {
-  return jwt.sign({ version: user.token_version }, secret, { subject: String(user.id), expiresIn: '8h', algorithm: 'HS256' });
-}
-
 export function authenticate(db, secret) {
   return async (req, _res, next) => {
     const header = req.get('authorization');
     if (!header?.startsWith('Bearer ')) throw new HttpError(401, 'Please sign in.');
-    let claims;
-    try {
-      claims = jwt.verify(header.slice(7), secret, { algorithms: ['HS256'] });
-    } catch (error) {
-      if (!(error instanceof jwt.JsonWebTokenError)) throw error;
-      throw new HttpError(401, 'Your session is invalid or expired.');
-    }
+    const claims = verifyToken(header.slice(7), secret);
+    if (!claims) throw new HttpError(401, 'Your session is invalid or expired.');
     const { rows: [user] } = await db.query(`SELECT u.id,u.name,u.email,u.role,u.branch_id,b.salon_id
       FROM users u LEFT JOIN branches b ON b.id=u.branch_id WHERE u.id=$1 AND u.token_version=$2 AND u.enabled`, [claims.sub, claims.version]);
     if (!user) throw new HttpError(401, 'Your account is no longer available.');

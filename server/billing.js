@@ -1,5 +1,4 @@
 import { Router } from 'express';
-import PDFDocument from 'pdfkit';
 import { z } from 'zod';
 import { allow, HttpError, id } from './security.js';
 import { count, desk, found, many, one, percent, plans, send, text } from './helpers.js';
@@ -71,9 +70,20 @@ export function billingRoutes(db) {
       AND ($3<>'customer' OR c.user_id=$4)`, [req.branch.id, id.parse(req.params.id), req.user.role, req.user.id]), 'Invoice');
     const number = `BLM-${String(invoice.id).padStart(6, '0')}`;
     const amount = (value) => `INR ${(value / 100).toFixed(2)}`;
-    res.type('pdf').attachment(`${number}.pdf`);
+    const { default: PDFDocument } = await import('pdfkit');
     const pdf = new PDFDocument({ size: 'A4', margin: 56 });
-    pdf.pipe(res);
+    const output = new Promise((resolve, reject) => {
+      const chunks = [];
+      let length = 0;
+      pdf.on('data', (chunk) => { chunks.push(chunk); length += chunk.length; });
+      pdf.on('error', reject);
+      pdf.on('end', () => {
+        const bytes = new Uint8Array(length);
+        let offset = 0;
+        for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.length; }
+        resolve(bytes);
+      });
+    });
     pdf.fillColor('#684034').fontSize(28).text(invoice.salon);
     pdf.fillColor('#202020').fontSize(13).text(invoice.branch).moveDown();
     pdf.fontSize(20).text(`Demo GST Invoice ${number}`).moveDown();
@@ -84,6 +94,7 @@ export function billingRoutes(db) {
     pdf.fontSize(17).text(`Total: ${amount(invoice.total)}`).moveDown();
     pdf.fontSize(10).text('Demonstration only. This document is not a statutory tax invoice. No payment was collected.');
     pdf.end();
+    res.type('pdf').attachment(`${number}.pdf`).end(await output);
   });
   router.get('/wallet', view, async (req, res) => {
     const customer = found(await one(db, `SELECT * FROM customers WHERE branch_id=$1

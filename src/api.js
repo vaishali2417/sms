@@ -1,4 +1,7 @@
 import { useEffect, useState } from 'react';
+import { sendRequest } from './transport.js';
+
+export const browserDemo = import.meta.env.MODE === 'pages';
 
 const sessionKey = 'bloom.demo.token';
 export const readToken = () => sessionStorage.getItem(sessionKey);
@@ -6,17 +9,17 @@ export const writeToken = (token) => token ? sessionStorage.setItem(sessionKey, 
 
 export async function api(path, { method = 'GET', body, pdf = false, signal } = {}) {
   const token = readToken();
-  const response = await fetch(`/api${path}`, {
+  const response = await sendRequest(path, {
     method, signal,
     headers: {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
     },
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body,
   });
   if (response.ok && pdf) return response.blob();
   if (!response.headers.get('content-type')?.includes('application/json')) {
-    throw new Error('Could not reach the demo API. Check that the server is running.');
+    throw new Error(browserDemo ? 'The browser demo returned an unexpected response.' : 'Could not reach the demo API. Check that the server is running.');
   }
   const data = await response.json();
   if (!response.ok) {

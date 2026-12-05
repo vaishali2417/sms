@@ -1,8 +1,10 @@
-# Bloom Salon Studio — local demo
+# Bloom Salon Studio — interactive demo
 
 A React/Material UI salon management demo with an Express API and embedded PostgreSQL (PGlite). It ships with fictional customers, six role presets, two salons, three branches, and sample transactions. No PostgreSQL server, Docker, provider account, or secret is needed.
 
-The [GitHub Pages walkthrough](https://vaishali2417.github.io/sms/) is a static preview; it does not host the API, database, or sign-in. To publish it, set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. The **Publish preview to GitHub Pages** workflow deploys on pushes to `main` or can be started manually. `npm run build:pages` builds just the walkthrough into `pages-dist`.
+Try the [interactive GitHub Pages demo](https://vaishali2417.github.io/sms/) and choose a role on the sign-in screen. It runs the demo workflows in the browser, with embedded PostgreSQL and changes stored on that device only. It uses no hosted API or real services. Use fictional information only; browser demo accounts are not production identities. Clearing the site's storage resets the demo.
+
+The **Publish interactive demo to GitHub Pages** workflow deploys on pushes to `main` using **Settings → Pages → Source → GitHub Actions**. `npm run build:pages` builds the browser version into `pages-dist`.
 
 ## Run the web demo
 
@@ -26,7 +28,7 @@ Open **http://127.0.0.1:5173**. Select a demo role on the sign-in page. All seed
 
 The web client is on port 5173, and the API is on port 3001. For a single server: `npm run build`, then `npm start`; open **http://127.0.0.1:3001**. Data persists in `.data` (override with `DEMO_DATA_DIR`). To start fresh, stop the server and launch it with a new empty data directory. Keep the server on loopback unless testing on a trusted device. The JWT signing key is ephemeral by default; restarting the API signs users out. Use only fictional details when testing.
 
-## Demo walkthrough
+## Demo workflows
 
 1. **Phase 1 — Front desk:** As reception, open Appointments, pick the pending booking, confirm it, then check it in. As stylist, start and complete it. As reception, open Billing, record a simulated payment, and download the PDF. Completed visits are also seeded if you want to go straight to billing. Try `BLOOM10` for a demo coupon. Sign-up and password reset codes appear in the API terminal only.
 2. **Phase 2 — Operations:** Receive the seeded wax order as inventory manager. As reception, open Memberships, select a customer, and activate a plan. Riya already has a Silver membership and 150 loyalty points. As owner, view reports or approve leave. As customer, leave a review on a seeded completed visit.
@@ -49,7 +51,7 @@ The default API address supports the Android emulator (`10.0.2.2`) and iOS simul
 
 - `npm test` runs HTTP integration tests using a fresh in-memory PostgreSQL instance.
 - `npm run build` builds the web client. From `mobile`, `npm run export:android` bundles Android JavaScript and assets.
-- JWT and local one-time codes are implemented. The one-click demo role presets are **not OAuth**. There is no Google or Facebook sign-in, no live Razorpay/Paytm integration, no outbound messaging, and no external AI service.
+- The Express demo uses JWT and logs one-time codes in its terminal. The browser demo uses tab-local sessions and shows its simulated codes on screen. The one-click role presets are **not OAuth**. There is no live sign-in provider, payment gateway, outbound messaging, or external AI service.
 - The assistant is rules-based, understands a limited set of phrases, and only books after confirmation. Forecasts are estimates, not a trained model. Assistant slots use India Standard Time; the web calendar displays the browser’s local time.
 - GST PDFs are samples, not statutory tax documents. Recorded payments and memberships do not collect money. Subscription status is administrative demo data, not payment enforcement. Payroll is an estimate, not a disbursement.
 - This is a single-process demo. Before using real customer data, replace seeded credentials and local OTP delivery, provision a production database and TLS, and add deployment, backups, monitoring, payment reconciliation, and operational controls.
