@@ -1,0 +1,41 @@
+.auth-shell { min-height: 100vh; display: grid; grid-template-columns: minmax(300px, 1fr) minmax(410px, 1.12fr); }
+.auth-hero { min-height: 100%; padding: clamp(28px, 6vw, 82px); color: #fff8ef; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; background: radial-gradient(ellipse at 95% 15%, #a27084 0%, transparent 52%), linear-gradient(145deg, #4f3040, #70485e 68%, #8b5d65); }
+.auth-hero .auth-display { font: 500 clamp(3.5rem, 7.9vw, 7.8rem)/0.95 Georgia, serif; letter-spacing: -0.055em; margin: 10px 0 22px; }
+.auth-pane { padding: clamp(18px, 5vw, 64px); display: grid; place-items: center; }
+.auth-pane .form-grid { grid-template-columns: 1fr; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.12em; }
+.brand-icon { display: grid; place-items: center; height: 44px; width: 44px; border-radius: 14px; background: #f1e4e9; color: #70485e; }
+.brand .brand-name { font: 1.65rem/1.05 Georgia, serif; letter-spacing: 0; }
+.brand .brand-subtitle { font-size: 0.65rem; color: #725a66; letter-spacing: 0.16em; font-weight: 750; }
+.app-shell { display: grid; grid-template-columns: 230px minmax(0, 1fr); min-height: 100vh; }
+.desktop-sidebar { background: #fffbf6; border-right: 1px solid #e7ddd9; }
+.sidebar { display: flex; flex-direction: column; padding: 22px 16px; min-height: 100vh; }
+.desktop-sidebar .sidebar { position: sticky; top: 0; max-height: 100vh; overflow-y: auto; }
+.sidebar nav { display: grid; gap: 3px; }
+.sidebar nav a { display: flex; align-items: center; gap: 10px; border-radius: 10px; color: #5d4c57; text-decoration: none; padding: 8px 10px; font-size: 0.92rem; }
+.sidebar nav a:hover { background: #f6edf1; }
+.sidebar nav a.active { background: #efe0e8; color: #513343; font-weight: 700; }
+.sidebar-footer { margin-top: auto; padding-top: 23px; }
+.work-area { min-width: 0; }
+.topbar { display: flex; align-items: center; gap: 12px; padding: 12px clamp(15px, 3vw, 40px); background: #fffdf9; border-bottom: 1px solid #e7ddd9; min-height: 66px; }
+.topbar .menu-toggle { display: none; }
+.content { width: min(100%, 1460px); margin-inline: auto; padding: clamp(16px, 3.6vw, 46px); }
+.page-heading { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 14px; }
+.dashboard-hero { display: flex; gap: 22px; flex-wrap: wrap; align-items: end; justify-content: space-between; border-radius: 14px; color: #fff8ef; padding: clamp(22px, 4.2vw, 52px); background: radial-gradient(ellipse at 90% 10%, #9e6c7f, transparent 60%), #684357; }
+.dashboard-hero .welcome { font-size: clamp(2rem, 4.5vw, 3.8rem); margin-bottom: 7px; }
+.panel-grid, .stat-grid, .form-grid { display: grid; gap: 15px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.stat-card { border-top: 3px solid #b68b9d; }
+.calendar-card { --fc-border-color: #e8dce1; --fc-button-bg-color: #70485e; --fc-button-border-color: #70485e; --fc-button-hover-bg-color: #58364a; --fc-button-active-bg-color: #58364a; --fc-today-bg-color: #fcf1ed; }
+.calendar-card .fc-toolbar-title { font-family: Georgia, serif; font-size: 1.15rem; }
+.calendar-card .fc-button { font-size: 0.82rem; }
+@media (max-width: 900px) {
+  .app-shell { grid-template-columns: 1fr; }
+  .desktop-sidebar { display: none; }
+  .topbar .menu-toggle { display: inline-flex; }
+}
+@media (max-width: 650px) {
+  .auth-shell, .panel-grid, .stat-grid, .form-grid { grid-template-columns: 1fr; }
+  .auth-hero { gap: 18px; }
+  .auth-hero .auth-display { font-size: clamp(3.15rem, 11vw, 5rem); }
+}

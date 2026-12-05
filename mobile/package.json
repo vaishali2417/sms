@@ -1,0 +1,16 @@
+{
+  "name": "bloom-salon-mobile-demo",
+  "version": "1.0.0",
+  "private": true,
+  "main": "expo/AppEntry.js",
+  "scripts": {
+    "start": "expo start",
+    "export:android": "expo export --platform android"
+  },
+  "dependencies": {
+    "expo": "~54.0.33",
+    "react": "19.1.0",
+    "react-native": "0.81.5",
+    "salon-management-demo": "file:.."
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "Bloom Salon Demo",
+    "slug": "bloom-salon-demo",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "android": { "package": "demo.bloom.salon" },
+    "ios": { "bundleIdentifier": "demo.bloom.salon" }
+  }
+}
